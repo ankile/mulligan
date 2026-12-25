@@ -3,19 +3,32 @@
 Code, configs and paper builders for **Mulligan: Performance-Guided Data Collection for Efficient
 On-Robot Learning**. Project page: [mulligan.page](https://mulligan.page/?ref=github). Paper: <https://arxiv.org/abs/2610.05882>.
 
-Mulligan improves a robot policy over rounds of supervised deployment. Each round, an operator places
-the objects and takes over when the policy fails. Failures tend to concentrate in a small part of the
-initial-state space, so Mulligan starts each round's episodes at the previous round's observed failures
-and at states not yet tried, instead of sampling them uniformly. It also trains a value function on all
-collected data, failures included, and uses it to rerank sampled action chunks (HiL-IDQL). On three
-real tasks (Insert Marker, Thread Nut, Route Cable), scored on 2,550 blinded held-out episodes, and two
-simulated Square tasks (Square-Narrow, Square-Broad), this beats uniform initial-state sampling at the
-same collection budget.
+Mulligan improves a robot manipulation policy over rounds of human-in-the-loop interactive imitation
+learning (supervised deployment). Each round, an operator places the objects across wide ranges and
+intervenes when the policy is about to fail, following up with a counterfactual demonstration from the
+same placement when recovery alone leaves the intended behavior unshown. Because failures concentrate in
+a small subset of initial states, Mulligan makes the initial-state distribution a decision—starting each
+round at the previous round's observed failures and at untried states—rather than sampling uniformly as
+in standard HG-DAgger. Pairing this data collection with a value function trained on all collected
+trajectories (including failures) to rerank sampled action chunks (**HiL-IDQL+Mulligan**) improves
+final real-robot success by **10–34 percentage points** over uniform HG-DAgger across three contact-rich
+insertion tasks (Insert Marker, Thread Nut, Route Cable; 2,550 blinded, paired held-out episodes) and
+two simulated tasks (Square-Narrow, Square-Broad), while the human–robot team completes **98%** of
+fresh collection episodes.
+
+**When to use Mulligan (scope & comparison):** Mulligan is a data-collection and initial-state selection
+strategy orthogonal to the underlying learner. Use failure-directed resets instead of uniform HG-DAgger
+whenever the task has a wide initial-state distribution and late-round failures concentrate in hard
+object placements (e.g., tight-clearance insertion); counterfactual demonstrations contribute most in
+early rounds, while the IDQL critic improves fine-grained insertion in later rounds. For autonomous or
+off-policy RL comparisons under the same reset and supervision budgets, this repository also includes
+reproducible RLPD and HiL-SERL baselines. All real-robot budgets count supervised episodes including
+counterfactual replays; see the paper for full task boundaries and limitations.
 
 This repository holds the learners, the simulation and real-robot pipelines, the RLPD and HiL-SERL
 baselines, the locked start manifests and evaluation grids, the configs of every released checkpoint, and
 the code that rebuilds every figure and table of the paper. The data and checkpoints are on Hugging Face
-under [`mulligan`](https://huggingface.co/mulligan) (223 dataset and 180 model repositories). The Policy
+under [`mulligan`](https://huggingface.co/mulligan) (224 dataset and 180 model repositories). The Policy
 Arena at [arena.mulligan.page](https://arena.mulligan.page/?ref=github) browses them.
 
 **Contents:** [What you can reproduce](#what-you-can-reproduce) · [Layout](#repository-layout) ·

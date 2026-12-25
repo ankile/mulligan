@@ -1,0 +1,66 @@
+cff-version: 1.2.0
+message: "If you use Mulligan, its datasets, or the Policy Arena, please cite this paper."
+type: software
+title: "Mulligan: Performance-Guided Data Collection for Efficient On-Robot Learning"
+authors:
+  - family-names: Ankile
+    given-names: Lars
+    affiliation: Stanford University
+    email: ankile@stanford.edu
+  - family-names: Dong
+    given-names: Perry
+    affiliation: Stanford University
+  - family-names: Bhowmik
+    given-names: Rohan
+    affiliation: Stanford University
+  - family-names: Muppidi
+    given-names: Aneesh
+    affiliation: Stanford University
+  - family-names: Yuan
+    given-names: David D.
+    affiliation: Stanford University
+  - family-names: Song
+    given-names: Shuran
+    affiliation: Stanford University
+  - family-names: Finn
+    given-names: Chelsea
+    affiliation: Stanford University
+repository-code: "https://github.com/ankile/mulligan"
+url: "https://mulligan.page/"
+license: MIT
+keywords:
+  - robotics
+  - robot-learning
+  - human-in-the-loop
+  - interactive-imitation-learning
+  - hg-dagger
+  - data-collection
+  - counterfactual-demonstrations
+  - offline-rl
+  - manipulation
+preferred-citation:
+  type: article
+  title: "Mulligan: Performance-Guided Data Collection for Efficient On-Robot Learning"
+  authors:
+    - family-names: Ankile
+      given-names: Lars
+    - family-names: Dong
+      given-names: Perry
+    - family-names: Bhowmik
+      given-names: Rohan
+    - family-names: Muppidi
+      given-names: Aneesh
+    - family-names: Yuan
+      given-names: David D.
+    - family-names: Song
+      given-names: Shuran
+    - family-names: Finn
+      given-names: Chelsea
+  year: 2026
+  month: 10
+  doi: "10.48550/arXiv.2610.05882"
+  identifiers:
+    - type: other
+      value: "arXiv:2610.05882"
+      description: "arXiv e-print"
+  url: "https://arxiv.org/abs/2610.05882"
