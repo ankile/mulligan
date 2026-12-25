@@ -56,9 +56,31 @@ const headers = `/*
   Strict-Transport-Security: max-age=63072000; includeSubDomains
 /data/*
   Cache-Control: public, max-age=0, must-revalidate
+
+https://mulligan-arena.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://*.mulligan-arena.pages.dev/*
+  X-Robots-Tag: noindex
 `;
 writeFileSync(join(TARGET, "_headers"), headers);
-writeFileSync(join(TARGET, "robots.txt"), flags.includes("--preview") ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n");
+const isPreview = flags.includes("--preview");
+writeFileSync(
+  join(TARGET, "robots.txt"),
+  isPreview
+    ? "User-agent: *\nDisallow: /\n"
+    : "User-agent: *\nAllow: /\nSitemap: https://arena.mulligan.page/sitemap.xml\n",
+);
+if (!isPreview) {
+  writeFileSync(
+    join(TARGET, "sitemap.xml"),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://arena.mulligan.page/</loc></url><url><loc>https://arena.mulligan.page/overview</loc></url></urlset>\n',
+  );
+}
+writeFileSync(
+  join(TARGET, "404.html"),
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found · Mulligan Policy Arena</title></head><body><h1>Page not found</h1><p><a href="/">Return to the Mulligan Policy Arena</a> or visit <a href="https://mulligan.page/">mulligan.page</a>.</p></body></html>\n',
+);
 
 const leaks = leakCheck(TARGET);
 if (leaks.length) throw new Error(`Internal backend leaked into the release bundle:\n${leaks.join("\n")}`);
