@@ -47,6 +47,8 @@ if (result.status !== 0) throw new Error("Release build failed");
 mkdirSync(join(TARGET, "data"), { recursive: true });
 for (const { name } of sums) copyFileSync(join(DATA, name), join(TARGET, "data", name));
 copyFileSync(join(ROOT, "public", "favicon.svg"), join(TARGET, "favicon.svg"));
+copyFileSync(join(ROOT, "public", "favicon.ico"), join(TARGET, "favicon.ico"));
+copyFileSync(join(ROOT, "public", "favicon.png"), join(TARGET, "favicon.png"));
 const headers = `/*
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://huggingface.co https://*.hf.co; media-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.xethub.hf.co; connect-src 'self' https://mulligan.page https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.xethub.hf.co; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
@@ -69,7 +71,7 @@ writeFileSync(
   join(TARGET, "robots.txt"),
   isPreview
     ? "User-agent: *\nDisallow: /\n"
-    : "User-agent: *\nAllow: /\nSitemap: https://arena.mulligan.page/sitemap.xml\n",
+    : "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nSitemap: https://arena.mulligan.page/sitemap.xml\n",
 );
 if (!isPreview) {
   writeFileSync(
