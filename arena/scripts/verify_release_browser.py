@@ -221,9 +221,11 @@ with sync_playwright() as p:
     )
     # The hosted snapshot reports page views and outbound clicks to the paper site's counter.
     counter = ("https://mulligan.page/api/collect", "https://mulligan.page/api/click")
-    assert not [r for r in requests if r["method"] not in ("GET", "HEAD") and not r["url"].startswith(counter)], (
-        "Unexpected browser write"
-    )
+    assert not [
+        r
+        for r in requests
+        if r["method"] not in ("GET", "HEAD") and not r["url"].startswith(counter)
+    ], "Unexpected browser write"
     checks.append("No live backend traffic or write requests")
     report = {"url": base, "checks": checks, "errors": errors, "media": media}
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")

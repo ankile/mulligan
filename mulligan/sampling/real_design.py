@@ -493,9 +493,7 @@ def resolve_inputs(
             out[name] = Path(value)
     missing = sorted(name for name, value in out.items() if value is None)
     if missing:
-        raise ValueError(
-            f"inputs {missing} are not released; give each with --input NAME=PATH"
-        )
+        raise ValueError(f"inputs {missing} are not released; give each with --input NAME=PATH")
     return out
 
 
