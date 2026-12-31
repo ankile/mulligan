@@ -448,3 +448,37 @@ def test_load_rollout_meta_required_override_missing_fails(monkeypatch):
             outcome_overrides_filename=".outcome_edit_progress.json",
             require_outcome_overrides=True,
         )
+
+
+@pytest.mark.parametrize("eval_split", [True, False])
+def test_prepare_events_missing_results_distinguishes_eval_split_from_teleop(
+    monkeypatch, tmp_path, eval_split
+):
+    """A late reopen can be a reset on an eval split, but is part of a teleop demo."""
+    from huggingface_hub.errors import EntryNotFoundError
+
+    from mulligan.real.stage_labeling import prepare_events
+
+    def missing_results(repo_id, filename, *, revision):
+        assert filename == "results.json"
+        raise EntryNotFoundError(filename)
+
+    def file_exists(repo_id, filename, *, repo_type, revision):
+        assert (repo_id, repo_type, revision) == ("org/example", "dataset", "main")
+        assert filename == "meta/real_eval_policy_split_manifest.jsonl"
+        return eval_split
+
+    monkeypatch.setattr(prepare_events, "load_hf_json", missing_results)
+    monkeypatch.setattr("huggingface_hub.file_exists", file_exists)
+    _stub_frames(monkeypatch, {0: [0.0, 0.8, 0.8, 0.0]})
+    out = tmp_path / "events.csv"
+    args = ["--task", MARKER, "--dataset-repo-id", "org/example", "--output", str(out)]
+    if eval_split:
+        with pytest.raises(RuntimeError, match="source eval"):
+            prepare_events.main(args)
+        assert not out.exists()
+    else:
+        prepare_events.main(args)
+        row = pd.read_csv(out).iloc[0]
+        assert row["episode_length"] == 4
+        assert row["gripper_reopened_at_end"]

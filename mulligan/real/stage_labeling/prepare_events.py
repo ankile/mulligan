@@ -47,18 +47,31 @@ def load_rollout_meta(
 
     If an outcome-editor record is present, it is applied before parsing. The resolved
     outcomes/num_steps are validated against frame labels so a stale root ``results.json``
-    cannot silently feed the stage pipeline. Returns None if the dataset has no
-    ``results.json`` (a teleop collection; a gripper-only CSV is still valid).
+    cannot silently feed the stage pipeline. Without ``results.json``, reject known
+    eval splits before falling back to gripper-only events for teleop collections.
 
     ``num_steps`` is the policy-phase boundary the events builder clips to: the recording
     keeps running through the operator's physical reset, and a gripper re-open in that
     tail is a reset artifact, not a policy release.
     """
+    from huggingface_hub import file_exists
     from huggingface_hub.errors import EntryNotFoundError
 
     try:
         raw_payload = load_hf_json(spec.dataset_repo_id, "results.json", revision="main")
     except EntryNotFoundError:
+        # split_policies exports source_num_steps, which can predate outcome edits.
+        if file_exists(
+            spec.dataset_repo_id,
+            "meta/real_eval_policy_split_manifest.jsonl",
+            repo_type="dataset",
+            revision="main",
+        ):
+            raise RuntimeError(
+                f"{spec.dataset_repo_id} is an eval split without results.json. "
+                "Use --dataset-repo-id with the source eval dataset and its outcome edits "
+                "to avoid counting an operator reset as a policy release."
+            ) from None
         print("  no results.json on the dataset; writing gripper-only events")
         return None
     record = None
@@ -169,8 +182,7 @@ def main(argv: list[str] | None = None) -> None:
         outcome_overrides_filename=outcome_overrides_filename,
         require_outcome_overrides=args.require_outcome_overrides,
     )
-    # No results.json => no policy phase to clip to (a teleop demo collection, where the
-    # recording IS the episode). Anything with rollouts is clipped to num_steps.
+    # Only the teleop fallback uses the full recording.
     policy_steps = (
         FULL_RECORDED_EPISODE
         if rollout_meta is None
